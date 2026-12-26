@@ -1,0 +1,137 @@
+{
+  "timing": {
+    "title": "Lock in with the beat",
+    "goal": "Place every note where you mean to.",
+    "lessons": [
+      {"title": "Feel it before you play it", "steps": {
+        "any": ["Set the click to {slow} BPM. Clap the rhythm of your hardest bar four times, counting out loud.", "Play the bar on one note, or one drum, so only rhythm matters.", "Play it as written. Repeat until you get four clean passes in a row.", "Work on the bars around {spots} first."],
+        "voice": ["Set the click to {slow} BPM. Speak the words in rhythm four times, tapping the beat.", "Sing the rhythm on one comfortable note.", "Sing it as written until you get four clean passes in a row.", "Work on the phrases around {spots} first."]}},
+      {"title": "Subdivide", "steps": {
+        "any": ["At {slow} BPM, count the smallest note value out loud through the passage around {spots}.", "Play while whispering that count. Long notes get their full count.", "Raise the click by 4 BPM after three clean passes. Stop at {bpm} BPM."],
+        "wind": ["At {slow} BPM, tap the smallest note value with a finger while you say the rhythm on 'ta'.", "Tongue the rhythm on one note, thinking the small counts.", "Play it as written. Raise the click by 4 BPM after three clean passes, up to {bpm} BPM."]}},
+      {"title": "Take the click away", "steps": {
+        "any": ["Set the click to {half} BPM and hear it as every second beat. Play the whole passage.", "Now hear the same click as beats 2 and 4.", "Turn it off for eight bars, then switch it back on. Are you still together?"]}}
+    ]
+  },
+  "tempo": {
+    "title": "Hold a steady tempo",
+    "goal": "Finish at the speed you started.",
+    "lessons": [
+      {"title": "Start slower than you think", "steps": {
+        "any": ["Hum the hardest bar at a comfortable speed. That speed is your tempo for the whole piece.", "Play the first eight bars with the click at {slow} BPM, then the last eight. They should feel the same.", "Play the full piece at {slow} BPM with the click on."]}},
+      {"title": "Find where it moves", "steps": {
+        "any": ["Record yourself without a click for one minute.", "Play the recording with the click at {bpm} BPM. Mark the bar where they part.", "Practise from two bars before that mark with the click, five times."]}},
+      {"title": "Keep your own clock", "steps": {
+        "any": ["Play four bars with the click, then four without. Repeat through the piece.", "Stretch it to eight bars without.", "Play the whole piece without it, then check your last bar against {bpm} BPM."]}}
+    ]
+  },
+  "intonation": {
+    "title": "Play in tune",
+    "goal": "Hear the pitch first, then land on it.",
+    "lessons": [
+      {"title": "Match a drone", "steps": {
+        "any": ["Turn on the drone on {note}. Listen for ten seconds before you play.", "Play the same note, long and quiet, until the beating between the two sounds slows and stops.", "Play up five notes and back, returning to the drone each time."],
+        "voice": ["Turn on the drone on {note}. Listen for ten seconds, then hum it in a comfortable octave.", "Open the hum to 'ah' without letting the pitch move.", "Sing up five notes and back, returning to the drone each time."]}},
+      {"title": "Fix your habit notes", "steps": {
+        "any": ["Practise {note} on its own: hear it in your head, play it, then check it against the drone.", "Approach it from the note below, then from above, five times each.", "Play the phrase around {spots} slowly, pausing on every {note} to check."],
+        "bowed": ["Practise {note}: hear it, place the finger, then check it against the drone. Slide only to learn where it is, then lift and re-place it cleanly.", "Check it against an open string wherever one matches.", "Play the phrase around {spots} slowly, pausing on every {note}."],
+        "wind": ["Hold {note} against the drone. Adjust with air support and mouth shape before moving any slides or joints.", "Play it quietly, loudly, then quietly again without letting the pitch move.", "Play the phrase around {spots} slowly, pausing on every {note}."]}},
+      {"title": "Tune while moving", "steps": {
+        "any": ["Play a {key} scale over a drone on its first note, at {slow} BPM.", "Play it in thirds: 1-3, 2-4, 3-5 and so on.", "Play your piece over the drone and notice which notes clash when they shouldn't."]}}
+    ]
+  },
+  "notes": {
+    "title": "Clean up the notes",
+    "goal": "Learn the right notes once, slowly.",
+    "lessons": [
+      {"title": "Read it slowly", "steps": {
+        "any": ["Take two bars around {spots}. Name each note out loud before playing.", "Play at {slow} BPM. If you miss one, stop, name it, and play it correctly three times.", "Join the two bars to the next one."]}},
+      {"title": "Build outwards", "steps": {
+        "any": ["Find the exact pair of notes where the mistake happens.", "Play only that pair ten times without a slip.", "Add one note before and one after, and keep growing until you have the full phrase."]}},
+      {"title": "Test your memory of it", "steps": {
+        "any": ["Start from five random places in the piece.", "Play the passage once cold, before any warm-up, and note what slips.", "Give the slips five slow repetitions each."]}}
+    ]
+  },
+  "evenness": {
+    "title": "Make every note count equally",
+    "goal": "Smooth lines with no accidental bumps.",
+    "lessons": [
+      {"title": "Five even notes", "steps": {
+        "any": ["Play five neighbouring notes up and down at {slow} BPM, all equally loud.", "Close your eyes and listen for the one that sticks out.", "Play it again, slightly under-playing that note."],
+        "plucked": ["Play five notes on one string at {slow} BPM with strict alternate strokes.", "Listen for the difference between the two stroke directions or fingers.", "Repeat on each string, matching volume when you cross."],
+        "drums": ["Play single strokes at {slow} BPM on one drum, both sticks from the same height.", "Close your eyes. Can you hear which hand is playing? Match them until you can't.", "Repeat with doubles."],
+        "voice": ["Sing five neighbouring notes on 'ah' at {slow} BPM, all equally loud.", "Listen for the note that sticks out, often the highest.", "Repeat, giving that note a little less push."]}},
+      {"title": "Change the rhythm", "steps": {
+        "any": ["Take the passage around {spots}. Play it long-short, long-short.", "Swap to short-long, short-long.", "Play it plain at {slow} BPM. It should feel calmer."]}},
+      {"title": "Shape on purpose", "steps": {
+        "any": ["Mark the one note in each phrase that should be the loudest.", "Grow toward it and relax away from it.", "Record it. Can you hear your chosen note and no other bumps?"]}}
+    ]
+  },
+  "dynamics": {
+    "title": "Say more with loud and soft",
+    "goal": "Contrast a listener can hear.",
+    "lessons": [
+      {"title": "Find your limits", "steps": {
+        "any": ["Play one note as quietly as you can with a good sound, then as fully as you can without forcing.", "Play it at five levels between those two.", "Play a {key} scale getting louder up and softer down."],
+        "drums": ["Play one steady rhythm as quietly as you can, stick tips close to the head.", "Play it at five levels, raising the sticks a little each time.", "Go from quietest to loudest and back over eight bars at {slow} BPM."]}},
+      {"title": "Exaggerate", "steps": {
+        "any": ["Choose a phrase with a marked loud or soft.", "Play it with twice the contrast you think is tasteful.", "Record it. It usually sounds just right from outside."]}},
+      {"title": "Tell the story", "steps": {
+        "any": ["Give every phrase of your piece a number from 1 to 5 for loudness.", "Play through following your numbers.", "Change two of them and decide which version you like more."]}}
+    ]
+  },
+  "tone": {
+    "title": "A steady, singing sound",
+    "goal": "Long notes that hold their colour.",
+    "lessons": [
+      {"title": "Daily long notes", "steps": {
+        "any": ["Hold one easy note for 8 counts at {slow} BPM, perfectly level.", "Rest 8 counts. Do five different notes.", "Record the last one and listen for shakes."],
+        "bowed": ["Draw one open string for 8 counts at {slow} BPM. Watch that the bow stays parallel to the bridge.", "Keep the same speed right to the end of the bow.", "Do each string, then record the last one and listen for shakes."],
+        "wind": ["Breathe low and quietly. Hold one easy note for 8 counts at {slow} BPM, perfectly level.", "Rest 8 counts. Do five different notes. Stop if you feel light-headed.", "Keep the air moving to the very end of each one."],
+        "voice": ["Breathe low. Hiss evenly on 'sss' for 8 counts, three times.", "Hold one easy note on 'oo' for 8 counts, level from start to finish.", "Do five notes in your comfortable range. Stop if your throat feels tight."]}},
+      {"title": "Swell and fade", "steps": {
+        "any": ["Start a note softly, grow for 4 counts, fade for 4.", "Keep the pitch and colour still while the volume changes.", "Do it on the long notes near {spots}."]}},
+      {"title": "Carry it into the music", "steps": {
+        "any": ["Play your slowest phrase holding every note a little longer than written.", "Connect the notes so the sound never dips between them.", "Return to the written rhythm and keep that connection."]}}
+    ]
+  },
+  "posture": {
+    "title": "Play tall and easy",
+    "goal": "A balanced body that lets the sound out.",
+    "lessons": [
+      {"title": "Reset", "steps": {
+        "any": ["Before playing, lift both shoulders to your ears and let them drop. Do it three times.", "Bring the instrument or keyboard to you, instead of bending to reach it.", "Play 30 seconds, stop, and check that your shoulders are still where they started."],
+        "voice": ["Lift both shoulders to your ears and let them drop. Do it three times.", "Stand with your feet under your hips and your knees soft.", "Sing 30 seconds, stop, and check that your shoulders haven't risen with your breath."]}},
+      {"title": "Mirror practice", "steps": {
+        "any": ["Play an easy passage facing a mirror or your phone's camera.", "Look only at your shoulders and neck.", "Move to the passage around {spots} and notice what tightens as it gets harder."]}},
+      {"title": "Tension check-ins", "steps": {
+        "any": ["Mark three places in your music with a small star.", "At each star breathe out and let your shoulders go, without stopping.", "If anything hurts, stop for the day. Pain that keeps coming back needs a teacher or clinician."]}}
+    ]
+  },
+  "wrists": {
+    "title": "Free your wrists",
+    "goal": "Wrists that move easily and rest near straight.",
+    "lessons": [
+      {"title": "Find neutral", "steps": {
+        "any": ["Let your arm hang, then bring the hand up to the instrument without changing the wrist.", "Play one slow note. Notice whether the wrist had to bend to get there.", "Adjust your seat, strap or stand until it bends less."],
+        "keys": ["Let your arm hang, then place the hand on the keys with the back of the hand level with the forearm.", "Adjust the seat height until your elbows are about level with the keys.", "Play five slow notes keeping that line."],
+        "plucked": ["Raise the neck of the instrument a little, using a strap or footrest, so the fretting hand can reach with a straighter wrist.", "Let the thumb sit lightly behind the neck. Don't squeeze.", "Play five slow notes keeping that line."]}},
+      {"title": "Slow travel", "steps": {
+        "any": ["Take the passage around {spots} at {slow} BPM.", "Lead every move with the forearm so the hand arrives already in line.", "Stop on each stretch and check: could you wiggle the wrist?"]}},
+      {"title": "Loose at speed", "steps": {
+        "any": ["Play the passage at {slow} BPM, then shake out both hands for five seconds.", "Add 4 BPM at a time. Go back a step as soon as the wrist stiffens.", "Stop straight away if you feel pain or tingling, and speak to a teacher or clinician."]}}
+    ]
+  },
+  "fingers": {
+    "title": "Curved, quick fingers",
+    "goal": "Fingers that move from the knuckle with a natural curve.",
+    "lessons": [
+      {"title": "The natural curve", "steps": {
+        "any": ["Rest your hand on your knee. Keep that shape and put it on the keys.", "Play five notes at {slow} BPM, letting each finger drop from the knuckle.", "Check that the fingertip joints don't cave in."]}},
+      {"title": "Stay close", "steps": {
+        "any": ["Rest five fingers on five keys.", "Play one at a time. The others keep touching their keys.", "Do it in the passage around {spots}, slowly."]}},
+      {"title": "Curve in context", "steps": {
+        "any": ["Play a {key} scale at {slow} BPM watching only the finger shape.", "Repeat without looking.", "Film ten seconds from the side and check the curve."]}}
+    ]
+  }
+}
