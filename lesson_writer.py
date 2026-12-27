@@ -2,7 +2,7 @@ import json
 
 from . import hf
 
-REQUEST = REQUEST = """
+REQUEST =  """
 Write 3 short practice lessons for this student.
 Each lesson should fix one problem from the facts.
 First explain what needs to improve and why, with details and insights.
@@ -11,7 +11,7 @@ Say which times in the video to practise.
 """
 
 
-FORMAT = FORMAT = """
+FORMAT =  """
 Answer with only JSON, like this:
 [{"title": "Lesson name", "why": "What needs to improve and why", "steps": ["First step", "Second step"]}]
 """
