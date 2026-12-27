@@ -12,7 +12,7 @@ from analyzer.audio import NAMES, note_name
 from analyzer.instruments import INSTRUMENTS
 from analyzer.media import MediaError
 from analyzer.report import SKILLS, analyse, clock, facts
-
+from analyzer.lesson_writer import write_lessons
 AUTO = "Detect it for me"
 INK, MUTED, GRID, BLUE, RED = "#191919", "#666666", "#e6e6e6", "#257de0", "#ec4647"
 CSS = """
