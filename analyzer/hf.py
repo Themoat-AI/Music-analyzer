@@ -3,6 +3,8 @@ import logging
 import os
 from functools import lru_cache
 
+import spaces  # must come before anything that imports torch
+
 import librosa
 import numpy as np
 
@@ -11,6 +13,7 @@ from .media import SR
 
 log = logging.getLogger(__name__)
 LISTENER = os.getenv("LISTENER_MODEL", "MIT/ast-finetuned-audioset-10-10-0.4593")
+ON_ZEROGPU = os.getenv("SPACES_ZERO_GPU", "").lower() in ("1", "t", "true")
 COACH = os.getenv("COACH_MODEL", "openai/gpt-oss-20b")
 
 SYSTEM = """You are a warm, precise music teacher. You are given measurements from software that \
@@ -25,21 +28,35 @@ see a teacher or clinician.
 @lru_cache(1)
 def _listener():
     from transformers import pipeline
-    return pipeline("audio-classification", model=LISTENER, device=-1)
+    return pipeline("audio-classification", model=LISTENER, device="cuda" if ON_ZEROGPU else "cpu")
+
+
+@spaces.GPU(duration=20)  # does nothing outside ZeroGPU
+def _listen(clips):
+    return [_listener()(clip, top_k=12) for clip in clips]
+
+
+def warm_up():
+    """ZeroGPU wants models placed on the GPU at startup, not on first use."""
+    if ON_ZEROGPU:
+        try:
+            _listener()
+        except Exception as e:
+            log.warning("Instrument detection didn't load: %s", e)
 
 
 def detect_instrument(y):
     """(Instrument, confidence 0-1), or None if the model is unavailable or unsure."""
-    try:
-        clf = _listener()
-    except Exception as e:  # offline, no disk space, model moved
-        log.warning("Instrument detection unavailable: %s", e)
-        return None
     audio = librosa.resample(y, orig_sr=SR, target_sr=16000)
     size, votes = 16000 * 10, {}
     starts = np.linspace(0, max(0, len(audio) - size), 3 if len(audio) > size else 1).astype(int)
-    for s in starts:
-        for hit in clf(audio[s:s + size], top_k=12):
+    try:
+        heard = _listen([audio[s:s + size] for s in starts])
+    except Exception as e:  # offline, model moved, or the visitor's GPU quota is used up
+        log.warning("Instrument detection unavailable: %s", e)
+        return None
+    for hits in heard:
+        for hit in hits:
             inst = from_audioset(hit["label"])
             if inst:
                 votes[inst] = max(votes.get(inst, 0), 0) + hit["score"] / len(starts)

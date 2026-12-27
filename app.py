@@ -2,6 +2,8 @@
 import html
 from datetime import date
 
+import spaces  # noqa: F401  must come before anything that imports torch
+
 import gradio as gr
 import plotly.graph_objects as go
 
@@ -290,6 +292,8 @@ with gr.Blocks(title="Practice coach", delete_cache=(1800, 3600)) as demo:
                   plan_state, history_state, context_state, history_out, click_bpm, drone_note, tabs],
                  concurrency_limit=1)
     demo.load(lambda h: history_plot(h, h[-1]["instrument"]) if h else gr.update(), history_state, history_out)
+
+hf.warm_up()
 
 if __name__ == "__main__":
     demo.queue(max_size=20).launch(theme=theme, css=CSS, max_file_size="300mb")

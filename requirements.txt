@@ -8,5 +8,6 @@ onnxruntime>=1.20
 opencv-python-headless>=4.10
 plotly>=6.0
 scipy>=1.14
-torch>=2.5
+spaces>=0.40
+torch==2.13.0
 transformers>=5.0,<6
