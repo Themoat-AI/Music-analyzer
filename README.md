@@ -43,7 +43,7 @@ hf upload YOUR_NAME/practice-coach . --repo-type space
 ```
 
 The app runs on ZeroGPU. Only instrument detection uses the GPU, for a few seconds per video, and only when the
-player doesn't choose an instrument. If a visitor's GPU quota runs out, the app asks them to choose it. ZeroGPU
+player doesn't choose an instrument. If a visitor has no GPU quota left, it runs on the CPU instead. ZeroGPU
 supports specific Python and PyTorch versions, so check its documentation before raising either.
 
 To turn on the written coach and the question box, add a secret called `HF_TOKEN` in the Space's settings. Use a
