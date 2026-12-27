@@ -2,19 +2,19 @@ import json
 
 from . import hf
 
-# This is what we ask the model to do. It's plain English, so change it!
-REQUEST = """
+REQUEST = REQUEST = """
 Write 3 short practice lessons for this student.
-Each lesson should fix one problem from the video.
-Start slow, say what part needs to be improved give details and insights before making a roadmap to fix the issue.
+Each lesson should fix one problem from the facts.
+First explain what needs to improve and why, with details and insights.
+Then give a roadmap of steps to fix it, starting slow.
+Say which times in the video to practise.
 """
 
-# This tells the model how to lay out its answer, so the app can read it.
-FORMAT = """
+
+FORMAT = FORMAT = """
 Answer with only JSON, like this:
-[{"title": "Lesson name", "steps": ["First step", "Second step"]}]
+[{"title": "Lesson name", "why": "What needs to improve and why", "steps": ["First step", "Second step"]}]
 """
-
 
 def write_lessons(facts):
     """Ask the model for lessons. Gives back None if it didn't work."""
