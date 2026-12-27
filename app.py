@@ -173,6 +173,7 @@ def run(video, instrument, bpm, midi, minutes, history, progress=gr.Progress()):
         raise gr.Error(str(e), print_exception=False)
     previous = coach.last_scores(history, r.instrument.name)
     plan = coach.build_plan(r, minutes, previous)
+    plan["lessons"] = write_lessons(facts(r))
     progress(0.96, desc="Writing your feedback")
     history = coach.next_history(history, r, date.today().isoformat())
     first = plan["courses"][0]
