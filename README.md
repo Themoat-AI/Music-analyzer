@@ -33,7 +33,10 @@ The first automatic instrument detection downloads about 350 MB from Hugging Fac
 
 ## Put it on Hugging Face Spaces
 
-Create a Gradio Space, sign in with `hf auth login`, then upload:
+Every push to `main` uploads the app to the Space through `.github/workflows/deploy-space.yml`. It needs a GitHub
+Actions secret called `HF_TOKEN` that can write to the Space.
+
+To upload to another Space by hand, sign in with `hf auth login`, then run:
 
 ```bash
 hf upload YOUR_NAME/practice-coach . --repo-type space
