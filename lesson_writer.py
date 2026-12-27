@@ -28,7 +28,6 @@ def read_lessons(answer):
         start = answer.index("[")
         end = answer.rindex("]") + 1
         lessons = json.loads(answer[start:end])
-        return [{"title": why str(lesson["title"]), "steps": [str(step) for step in lesson["steps"]]}
-                for lesson in lessons] or None
+        return [{"title": str(lesson["title"]), "why": str(lesson["why"]), "steps": [str(step) for step in lesson["steps"]]}
     except (AttributeError, KeyError, TypeError, ValueError):
         return None
