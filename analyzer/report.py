@@ -54,6 +54,7 @@ class Report:
     links: list = field(default_factory=list)
     focus_note: str | None = None
     video: str | None = None
+    notes: list = field(default_factory=list)
 
 
 def clock(t):
@@ -126,16 +127,19 @@ def _judge_sound(y, notes, inst, target_bpm, midi_path, out):
         else:
             off = np.array([abs(n.cents) for n in tuning.notes])
             typical = float(np.median(off))
-            text = f"Your typical note is {typical:.0f} cents off (100 cents is one semitone)."
+            title, text = "Some notes are out of tune", ""
             habits = sorted(((k, c) for k, (c, _) in tuning.by_name.items() if abs(c) >= 12),
                             key=lambda kc: -abs(kc[1]))[:3]
             if habits:
                 focus = habits[0][0]
-                text += " Your most consistent habits: " + ", ".join(
-                    f"{k} is {abs(c):.0f} cents {'sharp' if c > 0 else 'flat'}" for k, c in habits) + "."
+                title = f"Your {focus} is {'sharp' if habits[0][1] > 0 else 'flat'}"
+                text = "It happens again and again: " + ", ".join(
+                    f"{k} is {abs(c):.0f} cents {'sharp' if c > 0 else 'flat'}" for k, c in habits) + ". "
+            text += ("Your other notes are mostly in tune. " if habits and typical < 8 else
+                     f"Your typical note is {typical:.0f} cents off. ") + "100 cents is one semitone."
             # One note that is always flat matters even when the typical note is fine.
             habit_score = scale(abs(habits[0][1]), 10, 50) if habits else 100
-            add("intonation", "Some notes are out of tune", text, min(scale(typical, 6, 35), habit_score),
+            add("intonation", title, text, min(scale(typical, 6, 35), habit_score),
                 audio.worst_moments([n.start for n in tuning.notes], off))
             if abs(tuning.offset_cents) > 15:
                 warnings.append(
@@ -313,7 +317,7 @@ def analyse(path, instrument=None, target_bpm=None, midi_path=None, progress=lam
         findings=[f for f in findings if f.score < 80],
         strengths=[SKILLS[f.skill] for f in reversed(findings) if f.score >= 80],
         skipped=skipped, warnings=warnings, timing=timing, tuning=tuning,
-        links=links, focus_note=focus, video=path if info["video"] else None)
+        links=links, focus_note=focus, video=path if info["video"] else None, notes=notes)
 
 
 def facts(r, plan=None):

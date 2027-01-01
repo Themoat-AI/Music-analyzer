@@ -1,11 +1,12 @@
 """Practice coach: film yourself playing, get measured feedback and a plan."""
-import html
 from datetime import date
 
 import spaces  # noqa: F401  must come before anything that imports torch
 
 import gradio as gr
 import plotly.graph_objects as go
+
+import ui
 
 from analyzer import coach, hf, vision
 from analyzer.audio import NAMES, note_name
@@ -14,61 +15,15 @@ from analyzer.media import MediaError
 from analyzer.report import SKILLS, analyse, clock, facts
 from analyzer.lesson_writer import write_lessons
 AUTO = "Detect it for me"
-INK, MUTED, GRID, BLUE, RED = "#191919", "#666666", "#e6e6e6", "#257de0", "#ec4647"
-CSS = """
-.gradio-container {max-width: 1080px !important; width: 100% !important; margin: auto !important}
-.steps .wrap {flex-direction: column; align-items: stretch}
-.score {display:grid; grid-template-columns: 9.5rem 1fr 9rem; gap:.75rem; align-items:center; padding:.35rem 0}
-.score .track {height:8px; border-radius:4px; background:var(--border-color-primary)}
-.score .fill {height:8px; border-radius:4px; background:#257de0}
-.score .word {font-size:.9em}
-.finding {border-top:1px solid var(--border-color-primary); padding:.9rem 0}
-.finding h4 {margin:0 0 .25rem; font-size:1.05em}
-.finding p {margin:0 0 .3rem; max-width:68ch}
-.finding .meta {font-size:.9em; color:var(--body-text-color-subdued)}
-@media (max-width:560px) {.score {grid-template-columns: 7rem 1fr 6.5rem}}
-"""
-
-
-def _word(score):
-    return "Strong" if score >= 80 else "Nearly there" if score >= 60 else "Work on this"
-
-
-def scores_html(report, previous):
-    rows = []
-    for skill in SKILLS:
-        if skill not in report.scores:
-            continue
-        s = report.scores[skill]
-        change = s - previous[skill] if previous and skill in previous else 0
-        moved = f" ({change:+d})" if abs(change) >= 3 else ""
-        rows.append(f'<div class="score"><span>{SKILLS[skill]}</span><div class="track">'
-                    f'<div class="fill" style="width:{max(2, s)}%"></div></div>'
-                    f'<span class="word">{s} · {_word(s)}{moved}</span></div>')
-    return "".join(rows)
-
-
-def findings_html(report):
-    parts = []
-    for f in report.findings:
-        meta = []
-        if f.moments:
-            meta.append("Look at " + ", ".join(clock(m) for m in f.moments))
-        if not f.sure:
-            meta.append("Worth checking: the recording or camera angle can affect this")
-        parts.append(f'<div class="finding"><h4>{html.escape(f.title)}</h4><p>{html.escape(f.detail)}</p>'
-                     f'<div class="meta">{". ".join(meta)}</div></div>')
-    if not parts:
-        parts.append("<p>Nothing scored below 80 this time. Your plan stretches your lowest scores.</p>")
-    return "".join(parts)
 
 
 def _layout(fig, title, ytitle, end=None):
     fig.update_layout(
-        title=dict(text=title, font=dict(size=15, color=INK), x=0, xref="paper"),
-        paper_bgcolor="#ffffff", plot_bgcolor="#ffffff", font=dict(color=MUTED, size=12), height=300,
+        title=dict(text=title, font=dict(size=16, color=ui.INK, weight=700), x=0, xref="paper"),
+        paper_bgcolor="#ffffff", plot_bgcolor="#ffffff", height=300,
+        font=dict(color=ui.SOFT, size=13, family="Archivo, Arial, sans-serif"),
         margin=dict(l=60, r=20, t=50, b=50), showlegend=False, hoverlabel=dict(bgcolor="#ffffff"))
-    fig.update_yaxes(title=ytitle, gridcolor=GRID, zeroline=True, zerolinecolor=MUTED)
+    fig.update_yaxes(title=ytitle, gridcolor=ui.LINE, zeroline=True, zerolinecolor=ui.SOFT)
     fig.update_xaxes(showgrid=False)
     if end:
         step = next(s for s in (5, 10, 15, 30) if end / s <= 9 or s == 30)
@@ -80,7 +35,7 @@ def _layout(fig, title, ytitle, end=None):
 
 def _dots(times, values, limit, text):
     return go.Scatter(x=times, y=values, mode="markers", text=text, hovertemplate="%{text}<extra></extra>",
-                      marker=dict(size=9, color=[RED if abs(v) > limit else BLUE for v in values],
+                      marker=dict(size=9, color=[ui.PENCIL if abs(v) > limit else ui.GREEN for v in values],
                                   symbol=["diamond" if abs(v) > limit else "circle" for v in values],
                                   line=dict(width=2, color="#ffffff")))
 
@@ -92,7 +47,7 @@ def timing_plot(r):
     text = [f"{clock(a)}: {abs(e):.0f} ms {'late' if e > 0 else 'early'}" for a, e in zip(t.times, t.error_ms)]
     fig = go.Figure(_dots(t.times, t.error_ms, limit, text))
     return gr.update(visible=True, value=_layout(
-        fig, "Each note against your own beat (red diamonds are furthest off)",
+        fig, "Timing: red is furthest off the beat",
         "Early (−) or late (+), ms", r.duration))
 
 
@@ -105,7 +60,7 @@ def tuning_plot(r):
     fig = go.Figure(_dots([n.start for n in ns], [n.cents for n in ns], 20, text))
     fig.update_yaxes(range=[-55, 55])
     return gr.update(visible=True, value=_layout(
-        fig, "Tuning of each note (red diamonds are over 20 cents out)", "Flat (−) or sharp (+), cents",
+        fig, "Tuning: red is over 20 cents out", "Flat (−) or sharp (+), cents",
         r.duration))
 
 
@@ -124,10 +79,9 @@ def summary(r, plan):
                         "their first course will help. No headings, no lists.")
     if text:
         return text
-    lead = f"You played {r.instrument.name.lower()} for {clock(r.duration)}"
-    lead += f" at about {r.bpm:.0f} BPM. " if r.bpm else ". "
+    lead = ""
     if r.strengths:
-        lead += f"What's working: {', '.join(s.lower() for s in r.strengths[:3])}. "
+        lead = f"What's working: {', '.join(s.lower() for s in r.strengths[:3])}. "
     first = plan["courses"][0]
     return lead + f"Start with **{first['title']}**. {first['goal']}"
 
@@ -154,7 +108,7 @@ def history_plot(history, instrument):
         pts = [(n + 1, h["scores"][s], h["date"]) for n, h in enumerate(rows) if s in h["scores"]]
         fig.add_trace(go.Scatter(
             x=[p[0] for p in pts], y=[p[1] for p in pts], text=[p[2] for p in pts], mode="lines+markers",
-            line=dict(width=2, color=BLUE), marker=dict(size=8),
+            line=dict(width=2, color=ui.GREEN), marker=dict(size=8),
             hovertemplate="%{text}: %{y}<extra></extra>"), row=i // cols + 1, col=i % cols + 1)
     fig = _layout(fig, "", None)
     fig.update_yaxes(range=[-6, 106], tickvals=[0, 50, 100])
@@ -179,23 +133,12 @@ def run(video, instrument, bpm, midi, minutes, history, progress=gr.Progress()):
     first = plan["courses"][0]
     context = {"facts": facts(r, plan)}
     return (
-        gr.update(visible=True),
-        f"## {r.instrument.name}\n<small>{r.detected}</small>\n\n{summary(r, plan)}",
-        scores_html(r, previous), findings_html(r), stills(r), timing_plot(r), tuning_plot(r), notes_md(r),
+        gr.update(visible=True), gr.update(visible=False), ui.take_header(r), summary(r, plan),
+        gr.update(value=r.video, visible=bool(r.video)), ui.scores(r, previous), ui.sheet(r), ui.fixes(r), stills(r), timing_plot(r), tuning_plot(r), notes_md(r),
         plan, history, context, history_plot(history, r.instrument.name),
         first["slow"], first["note"] if first["note"] in NAMES else "A",
         gr.Tabs(selected="feedback"),
     )
-
-
-def week_row(day):
-    """One table row: the warm-up is the same daily, so it is stated once above the table."""
-    cells = [f"**{what}**<br>{how}, {mins} min" for mins, what, how in day["blocks"][1:-1]]
-    mins, what, _ = day["blocks"][-1]
-    last = f"{what}, {mins} min"
-    if not cells:
-        return f"| {day['day']} | **{what}**<br>Same piece and camera spot, {mins} min | | See what changed |"
-    return f"| {day['day']} | {cells[0]} | {cells[1] if len(cells) > 1 else ''} | {last} |"
 
 
 def answer(question, context):
@@ -207,20 +150,17 @@ def answer(question, context):
         "The coach model isn't answering right now. Please try again in a minute.")
 
 
-theme = gr.themes.Default(primary_hue="blue", neutral_hue="gray", font=[gr.themes.GoogleFont("Figtree"), "sans-serif"])
-
 with gr.Blocks(title="Practice coach", delete_cache=(1800, 3600)) as demo:
     plan_state, context_state = gr.State(), gr.State()
     history_state = gr.BrowserState([], storage_key="practice-coach-history",
                                     secret="practice-coach")  # fixed, so history survives restarts
-    gr.Markdown("# Practice coach\nFilm yourself playing. Get feedback on your sound and your technique, "
-                "then a practice week built around it.")
+    gr.HTML(ui.TOP)
     with gr.Tabs() as tabs:
         with gr.Tab("Your video", id="video"):
             with gr.Row():
                 with gr.Column(scale=3):
                     video_in = gr.Video(label="Video of you playing", sources=["upload", "webcam"],
-                                        include_audio=True, height=360)
+                                        include_audio=True, height=400)
                 with gr.Column(scale=2):
                     instrument_in = gr.Dropdown([AUTO, *INSTRUMENTS], value=AUTO, label="Instrument")
                     minutes_in = gr.Slider(10, 90, 20, step=5, label="Minutes you can practise each day")
@@ -228,14 +168,21 @@ with gr.Blocks(title="Practice coach", delete_cache=(1800, 3600)) as demo:
                         bpm_in = gr.Number(label="Target tempo (BPM)", minimum=30, maximum=240, value=None)
                         midi_in = gr.File(label="MIDI file, to check your notes", type="filepath",
                                           file_types=[".mid", ".midi"])
-                    go_btn = gr.Button("Analyse my playing", variant="primary", size="lg")
-            gr.Markdown("**For the best feedback:** play alone for 20 seconds to 3 minutes. Keep your head, both "
-                        "shoulders and both hands in view, with the camera level and the room quiet.")
+                    go_btn = gr.Button("Analyse my playing", variant="primary", size="lg", elem_id="go")
+            gr.HTML(ui.FRAME_TIPS)
         with gr.Tab("Feedback", id="feedback"):
+            no_results = gr.HTML(ui.NO_RESULTS)
             with gr.Column(visible=False) as results:
-                summary_out = gr.Markdown()
-                scores_out = gr.HTML()
-                gr.Markdown("### What to improve")
+                with gr.Row():
+                    with gr.Column(scale=5):
+                        header_out = gr.HTML()
+                        summary_out = gr.Markdown()
+                        scores_out = gr.HTML()
+                    with gr.Column(scale=4):
+                        take_out = gr.Video(label="Your video", elem_id="take", interactive=False, height=380)
+                gr.Markdown("## Your playing, marked up")
+                sheet_out = gr.HTML()
+                gr.Markdown("## What to fix, most useful first")
                 findings_out = gr.HTML()
                 stills_out = gr.Gallery(label="Moments to look at", columns=3, height="auto", visible=False)
                 timing_out = gr.Plot(show_label=False, visible=False)
@@ -250,7 +197,7 @@ with gr.Blocks(title="Practice coach", delete_cache=(1800, 3600)) as demo:
             @gr.render(inputs=plan_state)
             def show_plan(plan):
                 if not plan:
-                    gr.Markdown("Your courses appear here after your first video.")
+                    gr.HTML(ui.NO_PLAN)
                     return
                 gr.Markdown("## Your courses\nPicked from this video. Tick each step as you finish it.")
                 for n, c in enumerate(plan["courses"]):
@@ -262,20 +209,17 @@ with gr.Blocks(title="Practice coach", delete_cache=(1800, 3600)) as demo:
                             gr.CheckboxGroup(lesson["steps"], show_label=False, container=False,
                                              elem_classes="steps")
                 gr.Markdown(f"## Your week\n{plan['minutes']} minutes a day.")
-                gr.Markdown("\n".join(
-                    [f"Start each day with {plan['days'][0]['blocks'][0][0]} easy minutes to warm up.", "",
-                     "| Day | Main focus | Then | Finish with |", "|---|---|---|---|"]
-                    + [week_row(d) for d in plan["days"]]))
+                gr.HTML(ui.week(plan))
         with gr.Tab("Practice tools", id="tools"):
             with gr.Row():
                 with gr.Column():
-                    gr.Markdown("### Click")
+                    gr.Markdown("## Click\nSet to the slow tempo from your plan.")
                     click_bpm = gr.Slider(30, 220, 80, step=1, label="BPM")
                     click_beats = gr.Slider(1, 7, 4, step=1, label="Beats in a bar")
                     click_btn = gr.Button("Make the click")
                     click_out = gr.Audio(show_label=False, loop=True, interactive=False)
                 with gr.Column():
-                    gr.Markdown("### Drone")
+                    gr.Markdown("## Drone\nA steady note to tune against.")
                     drone_note = gr.Dropdown(NAMES, value="A", label="Note")
                     drone_oct = gr.Slider(2, 5, 3, step=1, label="Octave")
                     drone_btn = gr.Button("Make the drone")
@@ -283,13 +227,13 @@ with gr.Blocks(title="Practice coach", delete_cache=(1800, 3600)) as demo:
             click_btn.click(coach.click_track, [click_bpm, click_beats], click_out)
             drone_btn.click(coach.drone, [drone_note, drone_oct], drone_out)
         with gr.Tab("Progress", id="progress"):
-            gr.Markdown("Scores from each video, saved only in this browser. Two videos of the same "
-                        "instrument start the chart.")
+            gr.Markdown("## Your scores over time\nSaved only in this browser. The chart starts with your second "
+                        "video of the same instrument.")
             history_out = gr.Plot(show_label=False, visible=False)
             clear_btn = gr.Button("Delete my history", size="sm")
             clear_btn.click(lambda: ([], gr.update(visible=False, value=None)), None, [history_state, history_out])
     go_btn.click(run, [video_in, instrument_in, bpm_in, midi_in, minutes_in, history_state],
-                 [results, summary_out, scores_out, findings_out, stills_out, timing_out, tuning_out, notes_out,
+                 [results, no_results, header_out, summary_out, take_out, scores_out, sheet_out, findings_out, stills_out, timing_out, tuning_out, notes_out,
                   plan_state, history_state, context_state, history_out, click_bpm, drone_note, tabs],
                  concurrency_limit=1)
     demo.load(lambda h: history_plot(h, h[-1]["instrument"]) if h else gr.update(), history_state, history_out)
@@ -297,4 +241,4 @@ with gr.Blocks(title="Practice coach", delete_cache=(1800, 3600)) as demo:
 hf.warm_up()
 
 if __name__ == "__main__":
-    demo.queue(max_size=20).launch(theme=theme, css=CSS, max_file_size="300mb")
+    demo.queue(max_size=20).launch(theme=ui.theme(), css=ui.CSS, head=ui.HEAD, max_file_size="300mb")

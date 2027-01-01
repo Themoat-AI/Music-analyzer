@@ -74,6 +74,7 @@ approximate. This is not medical advice.
 
 ## Change it
 
+- Look and layout of the results: `ui.py`
 - Courses: `data/courses.json`
 - Instruments and thresholds: `analyzer/instruments.py`
 - How courses are chosen: `analyzer/coach.py`
