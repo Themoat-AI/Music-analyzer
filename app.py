@@ -199,6 +199,9 @@ with gr.Blocks(title="Practice coach", delete_cache=(1800, 3600)) as demo:
                 if not plan:
                     gr.HTML(ui.NO_PLAN)
                     return
+                                    for lesson in plan["lessons"] or []:
+                    gr.Markdown(f"## {lesson['title']}\n{lesson['why']}")
+                    gr.CheckboxGroup(lesson["steps"], show_label=False, container=False, elem_classes="steps")
                 gr.Markdown("## Your courses\nPicked from this video. Tick each step as you finish it.")
                 for n, c in enumerate(plan["courses"]):
                     gr.Markdown(f"### {c['title']}\n{c['goal']}")
